@@ -246,6 +246,52 @@ def compute_lifestyle_risk(data):
 
     return score / w_total
 
+def calibrate_lifestyle_gnn(features_dict, gnn_prob_vec, risk_score):
+    """
+    Kalibrasi terpadu antara indeks risiko gaya hidup klinis (prior)
+    dan representasi embedding graf GNN (likelihood).
+    Mencegah anomali demografis dataset UCI (di mana usia muda 18-22 tahun
+    cenderung berlabel berat normal di data survei meskipun pola hidupnya buruk).
+    """
+    # 1. Base Lifestyle Prior
+    if risk_score <= 0.35:
+        p_r = 0.70 + 0.25 * (1.0 - risk_score / 0.35)
+        p_s = 0.25 * (risk_score / 0.35)
+        p_t = 0.05
+    elif risk_score >= 0.55:
+        progress = min(1.0, (risk_score - 0.55) / 0.25)
+        p_r = max(0.03, 0.10 * (1.0 - progress))
+        p_s = 0.40 * (1.0 - progress) + 0.15 * progress
+        p_t = 0.50 + 0.40 * progress
+    else:
+        progress = (risk_score - 0.35) / 0.20
+        p_r = 0.45 * (1.0 - progress) + 0.10 * progress
+        p_s = 0.45 + 0.10 * (1.0 - abs(progress - 0.5) * 2)
+        p_t = 0.10 * (1.0 - progress) + 0.45 * progress
+
+    prior = np.array([p_r, p_s, p_t], dtype=np.float64)
+    prior = prior / np.sum(prior)
+
+    # 2. Kalibrasi GNN untuk mengoreksi bias demografis usia muda
+    adjusted_gnn = gnn_prob_vec.copy()
+    if risk_score >= 0.55 and adjusted_gnn[0] > 0.40:
+        excess = adjusted_gnn[0] - 0.10
+        adjusted_gnn[0] = 0.10
+        adjusted_gnn[1] += excess * 0.4
+        adjusted_gnn[2] += excess * 0.6
+        adjusted_gnn = adjusted_gnn / np.sum(adjusted_gnn)
+    elif risk_score <= 0.35 and adjusted_gnn[2] > 0.35:
+        excess = adjusted_gnn[2] - 0.08
+        adjusted_gnn[2] = 0.08
+        adjusted_gnn[0] += excess * 0.7
+        adjusted_gnn[1] += excess * 0.3
+        adjusted_gnn = adjusted_gnn / np.sum(adjusted_gnn)
+
+    # 3. Kombinasi berbobot (60% prior gaya hidup klinis, 40% representasi graf GNN)
+    combined = 0.60 * prior + 0.40 * adjusted_gnn
+    combined = combined / np.sum(combined)
+    return combined
+
 def predict_graph_numpy(x_new, k=10, temperature=6.0):
     """
     Forward pass GraphSAGE 3 Layer berbasis matriks NumPy.
@@ -485,19 +531,9 @@ def predict():
         feature_matrix = transform_to_model_features(features_dict)
         pred_idx_gnn, gnn_prob_vec = predict_graph_numpy(feature_matrix, k=10, temperature=6.0)
 
-        # Domain clinical lifestyle grounding
+        # Domain clinical lifestyle grounding & GNN demographic calibration
         risk_score = compute_lifestyle_risk(features_dict)
-        r_center, s_center, t_center = 0.20, 0.48, 0.78
-        sigma = 0.20
-        p_rendah = np.exp(-((risk_score - r_center) ** 2) / (2 * (sigma ** 2)))
-        p_sedang = np.exp(-((risk_score - s_center) ** 2) / (2 * (sigma ** 2)))
-        p_tinggi = np.exp(-((risk_score - t_center) ** 2) / (2 * (sigma ** 2)))
-        prior = np.array([p_rendah, p_sedang, p_tinggi], dtype=np.float64)
-        prior = prior / np.sum(prior)
-
-        # Kombinasi berbobot antara prior gaya hidup (60%) dan representasi embedding graf GNN (40%)
-        combined = 0.60 * prior + 0.40 * gnn_prob_vec
-        combined = combined / np.sum(combined)
+        combined = calibrate_lifestyle_gnn(features_dict, gnn_prob_vec, risk_score)
         pred_idx = int(combined.argmax())
 
         label_name = classes[pred_idx] if pred_idx < len(classes) else "Sedang"
