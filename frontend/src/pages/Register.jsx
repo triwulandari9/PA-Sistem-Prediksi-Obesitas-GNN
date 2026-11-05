@@ -6,7 +6,7 @@ import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import bgImage from '../assets/bg.png';
 
 export const Register = () => {
-  const { user, register } = useAuth();
+  const { user, register, logout } = useAuth();
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -54,7 +54,11 @@ export const Register = () => {
 
     try {
       await register(cleanUsername, formData.password, 'user');
-      navigate('/predict', { replace: true });
+      await logout();
+      navigate('/login', { 
+        replace: true, 
+        state: { successMessage: 'Registrasi akun berhasil disimpan! Silakan masuk dengan akun Anda.' } 
+      });
     } catch (err) {
       console.error(err);
       setError(err.message || 'Pendaftaran akun gagal. Silakan coba lagi.');
