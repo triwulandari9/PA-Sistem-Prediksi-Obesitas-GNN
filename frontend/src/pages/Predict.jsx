@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { supabase, isSupabaseConfigured, localDb } from '../lib/supabase';
 import { CustomSelect } from '../components/CustomSelect';
-import { X, AlertCircle, Check, CheckCircle2 } from 'lucide-react';
+import { X, AlertCircle, Check, CheckCircle2, ShieldCheck, AlertTriangle, AlertOctagon, Database } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -253,8 +253,8 @@ export const Predict = () => {
       }
 
       addNotification({
-        title: 'Deteksi Risiko Selesai',
-        message: `Hasil analisis model GraphSAGE (GNN): Tingkat Risiko Obesitas Anda ${predictionResult.risk_level}.`,
+        title: 'Prediksi Selesai',
+        message: `Hasil klasifikasi model: Tingkat Risiko Obesitas ${predictionResult.risk_level}.`,
         type: 'prediction'
       });
 
@@ -286,10 +286,10 @@ export const Predict = () => {
     if (risk.includes('RENDAH') || risk.includes('LOW')) {
       return {
         headerBg: 'bg-[#5dbb7d]',
-        icon: '✅',
-        title: 'Risiko Obesitas Anda Rendah',
-        label: 'Pertahankan!',
-        text: 'Berdasarkan pola hidup yang Anda masukkan, risiko obesitas Anda berada pada tingkat rendah. Pertahankan pola makan sehat, hidrasi yang baik, dan aktivitas fisik rutin Anda saat ini.',
+        icon: <ShieldCheck className="w-8 h-8 text-emerald-600" />,
+        title: 'Risiko Obesitas Rendah',
+        label: 'Terkontrol',
+        text: 'Berdasarkan data pola hidup yang Anda masukkan, indikator gaya hidup Anda berada pada tingkat risiko rendah. Pertahankan asupan gizi seimbang, hidrasi harian, dan aktivitas fisik rutin.',
         color: '#5dbb7d'
       };
     }
@@ -297,20 +297,20 @@ export const Predict = () => {
     if (risk.includes('TINGGI') || risk.includes('HIGH')) {
       return {
         headerBg: 'bg-[#e74c3c]',
-        icon: '🚨',
-        title: 'Risiko Obesitas Anda Tinggi',
-        label: 'Peringatan!',
-        text: 'Berdasarkan pola hidup yang Anda masukkan, risiko obesitas Anda berada pada tingkat tinggi. Disarankan untuk segera melakukan evaluasi menyeluruh, mengatur asupan kalori harian, meningkatkan olahraga, dan berkonsultasi dengan dokter atau ahli gizi.',
+        icon: <AlertOctagon className="w-8 h-8 text-rose-600" />,
+        title: 'Risiko Obesitas Tinggi',
+        label: 'Perlu Perhatian',
+        text: 'Berdasarkan data pola hidup yang Anda masukkan, terdapat akumulasi faktor risiko signifikan terhadap obesitas. Disarankan untuk mengevaluasi asupan kalori, membatasi perilaku sedentari, dan berkonsultasi dengan profesional kesehatan.',
         color: '#e74c3c'
       };
     }
 
     return {
       headerBg: 'bg-[#f1c40f]',
-      icon: '⚠️',
-      title: 'Risiko Obesitas Anda Sedang',
-      label: 'Waspada!',
-      text: 'Berdasarkan pola hidup yang Anda masukkan, risiko obesitas Anda berada pada tingkat sedang. Sebaiknya Anda mulai membatasi konsumsi camilan dan makanan tinggi kalori, serta lebih rutin melakukan aktivitas fisik. Segera perbaiki pola hidup Anda agar risiko ini tidak meningkat ke kategori tinggi.',
+      icon: <AlertTriangle className="w-8 h-8 text-amber-500" />,
+      title: 'Risiko Obesitas Sedang',
+      label: 'Waspada',
+      text: 'Berdasarkan data pola hidup yang Anda masukkan, terdapat beberapa indikator yang perlu diperbaiki. Mulai batasi makanan tinggi kalori dan camilan berlebih, serta tingkatkan intensitas aktivitas fisik mingguan.',
       color: '#f1c40f'
     };
   };
@@ -326,10 +326,6 @@ export const Predict = () => {
       <div className="max-w-4xl w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_50px_rgba(8,112,184,0.06),0_8px_20px_rgba(0,0,0,0.03)] border border-emerald-100/70 px-6 py-5 sm:px-10 sm:py-6 relative z-10">
 
         <div className="text-center mb-4">
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-[11px] font-semibold mb-1 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#5dbb7d] animate-pulse"></span>
-            Skrining Pola Hidup & Kebiasaan Sehari-hari
-          </div>
           <h1 className="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight">
             Formulir Prediksi Risiko Obesitas
           </h1>
@@ -530,7 +526,7 @@ export const Predict = () => {
               {loading ? (
                 <>
                   <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                  <span>Menganalisis Pola Hidup...</span>
+                  <span>Memproses Data...</span>
                 </>
               ) : (
                 <>
@@ -557,7 +553,7 @@ export const Predict = () => {
             {/* Header Modal Tetap di Atas */}
             <div className={`${modalTheme.headerBg} px-6 py-3.5 text-white flex items-center justify-between font-bold text-sm shadow-sm flex-shrink-0`}>
               <span className="tracking-wide flex items-center gap-2">
-                <span>Hasil Analisis Risiko Obesitas (GNN)</span>
+                <span>Hasil Prediksi Risiko Obesitas</span>
               </span>
               <button
                 type="button"
@@ -604,26 +600,26 @@ export const Predict = () => {
                 {modalTheme.text}
               </div>
 
-              {/* Penjelasan Perbandingan Data Populasi (Rata-rata Orang di Model GraphSAGE) */}
-              <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 text-blue-900 text-xs sm:text-sm space-y-1.5">
-                <div className="flex items-center gap-2 font-bold text-blue-900">
-                  <span className="text-base">👥</span>
-                  <span>Dasar Analisis Model (Data Populasi GraphSAGE):</span>
+              {/* Penjelasan Perbandingan Data Populasi (Dataset Referensi Penelitian) */}
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-700 text-xs sm:text-sm space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-slate-800">
+                  <Database className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <span>Karakteristik Data Referensi (Dataset Penelitian):</span>
                 </div>
-                <p className="text-blue-800 text-xs leading-relaxed text-justify">
-                  {resultData.population_comparison || `Hasil prediksi ini ditentukan berdasarkan perbandingan 14 pola hidup Anda terhadap data populasi latih (8.325 individu pada model GraphSAGE). Berdasarkan data populasi tersebut, rata-rata orang dengan kebiasaan yang paling mirip dengan inputan Anda mayoritas berada pada kategori tingkat risiko ${resultData.risk_level || resultData.prediction}.`}
+                <p className="text-slate-600 text-xs leading-relaxed text-justify">
+                  {resultData.population_comparison || `Klasifikasi ditentukan berdasarkan perbandingan data pola hidup dengan 8.325 data responden pada basis data referensi penelitian. Karakteristik kebiasaan yang Anda masukkan menunjukkan tingkat kesesuaian tertinggi dengan profil kelompok risiko ${resultData.risk_level || resultData.prediction}.`}
                 </p>
               </div>
 
-              {/* Analisis Pola Hidup Personal Berdasarkan Masing-masing Input Pengguna */}
+              {/* Analisis Pola Hidup Berdasarkan Masing-masing Input Pengguna */}
               {((resultData.positive_factors && resultData.positive_factors.length > 0) || (resultData.risk_factors && resultData.risk_factors.length > 0)) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  {/* Faktor Positif / Pendukung Sehat */}
+                  {/* Faktor Protektif / Gaya Hidup Baik */}
                   {resultData.positive_factors && resultData.positive_factors.length > 0 && (
-                    <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100 space-y-2 flex flex-col">
+                    <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-2 flex flex-col">
                       <p className="font-bold text-emerald-900 flex items-center gap-1.5 text-xs">
-                        <span className="text-sm">✨</span>
-                        <span>Faktor Pendukung Sehat Anda ({resultData.positive_factors.length}):</span>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                        <span>Faktor Protektif (Gaya Hidup Baik) ({resultData.positive_factors.length}):</span>
                       </p>
                       <ul className="space-y-1.5 text-slate-700 flex-1">
                         {resultData.positive_factors.map((item, idx) => (
@@ -636,12 +632,12 @@ export const Predict = () => {
                     </div>
                   )}
 
-                  {/* Faktor Risiko yang Terdeteksi */}
+                  {/* Faktor Risiko Teridentifikasi */}
                   {resultData.risk_factors && resultData.risk_factors.length > 0 && (
-                    <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-100 space-y-2 flex flex-col">
+                    <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-2 flex flex-col">
                       <p className="font-bold text-amber-900 flex items-center gap-1.5 text-xs">
-                        <span className="text-sm">⚠️</span>
-                        <span>Faktor Risiko yang Terdeteksi ({resultData.risk_factors.length}):</span>
+                        <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                        <span>Faktor Risiko Teridentifikasi ({resultData.risk_factors.length}):</span>
                       </p>
                       <ul className="space-y-1.5 text-slate-700 flex-1">
                         {resultData.risk_factors.map((item, idx) => (

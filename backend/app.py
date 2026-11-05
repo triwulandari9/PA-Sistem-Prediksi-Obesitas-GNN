@@ -379,7 +379,7 @@ def generate_detailed_lifestyle_analysis(data, risk_level):
     elif trans == 1:
         positive_factors.append("Bersepeda dalam aktivitas harian yang baik bagi kesehatan kardiovaskular.")
 
-    pop_comparison = f"Hasil prediksi ini ditentukan berdasarkan perbandingan 14 pola hidup Anda terhadap data populasi latih (8.325 individu pada model GraphSAGE). Berdasarkan data populasi tersebut, rata-rata orang dengan kebiasaan yang paling mirip dengan inputan Anda mayoritas berada pada kategori tingkat risiko {risk_level}."
+    pop_comparison = f"Klasifikasi ditentukan berdasarkan perbandingan data pola hidup dengan 8.325 data responden pada basis data referensi penelitian. Karakteristik kebiasaan yang Anda masukkan menunjukkan tingkat kesesuaian tertinggi dengan profil kelompok risiko {risk_level}."
 
     return {
         "population_comparison": pop_comparison,
