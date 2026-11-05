@@ -44,7 +44,16 @@ function App() {
 
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/" element={<UserLayout><Home /></UserLayout>} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute allowedRoles={['user', 'admin']}>
+                <UserLayout>
+                  <Home />
+                </UserLayout>
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/predict"
