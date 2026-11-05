@@ -71,7 +71,7 @@ export const Navbar = () => {
             <div className="flex items-center space-x-3 pl-3 border-l border-emerald-400/60">
               <NotificationBell />
 
-              {isAuthenticated && (
+              {isAuthenticated ? (
                 <div className="flex items-center space-x-2 ml-1">
                   <span className="text-xs font-semibold bg-emerald-700/50 px-2.5 py-1 rounded-full text-white truncate max-w-[110px]">
                     {user?.name || 'User'}
@@ -79,11 +79,19 @@ export const Navbar = () => {
                   <button
                     onClick={handleLogout}
                     title="Keluar"
-                    className="p-1.5 rounded-lg bg-emerald-700/40 hover:bg-rose-600 transition-colors text-white text-xs"
+                    className="p-1.5 rounded-lg bg-emerald-700/40 hover:bg-rose-600 transition-colors text-white text-xs cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                   </button>
                 </div>
+              ) : (
+                <Link
+                  to="/login"
+                  className="px-3.5 py-1.5 rounded-full bg-white text-[#065f46] hover:bg-emerald-50 font-bold text-xs transition-all shadow-sm flex items-center gap-1.5 ml-1"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>Masuk</span>
+                </Link>
               )}
             </div>
           </div>
@@ -138,7 +146,7 @@ export const Navbar = () => {
             <span>Login Admin</span>
           </Link>
 
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <div className="pt-3 border-t border-emerald-300/40 flex items-center justify-between px-2">
               <div className="flex items-center space-x-2">
                 <div className="w-7 h-7 rounded-full bg-emerald-700/50 flex items-center justify-center text-xs font-bold text-white">
@@ -150,11 +158,22 @@ export const Navbar = () => {
               </div>
               <button
                 onClick={handleLogout}
-                className="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
+                className="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Keluar</span>
               </button>
+            </div>
+          ) : (
+            <div className="pt-2 border-t border-emerald-300/40">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white text-[#065f46] font-bold text-xs shadow-sm"
+              >
+                <User className="w-4 h-4" />
+                <span>Masuk ke Akun Anda</span>
+              </Link>
             </div>
           )}
 
