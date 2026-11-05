@@ -31,11 +31,10 @@ const BinaryPillGroup = ({ label, name, value, options, onChange }) => (
             key={opt.value}
             type="button"
             onClick={() => onChange(name, opt.value)}
-            className={`py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all duration-150 border cursor-pointer ${
-              isSelected
+            className={`py-1.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all duration-150 border cursor-pointer ${isSelected
                 ? 'bg-[#5dbb7d] text-white border-[#5dbb7d] shadow-sm shadow-[#5dbb7d]/30 font-bold'
                 : 'bg-[#edf2ef]/80 hover:bg-[#e4ece7] text-slate-700 border-slate-200/50 hover:border-slate-300 font-medium'
-            }`}
+              }`}
           >
             {isSelected && <Check className="w-3.5 h-3.5 text-white flex-shrink-0" />}
             <span className="truncate">{opt.label}</span>
@@ -547,7 +546,7 @@ export const Predict = () => {
       </div>
 
       {showResultModal && resultData && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm fade-in"
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseModal();
@@ -591,7 +590,7 @@ export const Predict = () => {
 
                 <div className="text-right sm:border-l sm:border-slate-200 sm:pl-4">
                   <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider">Hasil Klasifikasi</span>
-                  <span 
+                  <span
                     className="inline-block px-3 py-1 rounded-full text-xs font-extrabold text-white mt-1 shadow-sm"
                     style={{ backgroundColor: modalTheme.color }}
                   >
@@ -604,6 +603,58 @@ export const Predict = () => {
               <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 text-slate-600 text-xs sm:text-sm leading-relaxed text-justify">
                 {modalTheme.text}
               </div>
+
+              {/* Penjelasan Perbandingan Data Populasi (Rata-rata Orang di Model GraphSAGE) */}
+              <div className="p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 text-blue-900 text-xs sm:text-sm space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-blue-900">
+                  <span className="text-base">👥</span>
+                  <span>Dasar Analisis Model (Data Populasi GraphSAGE):</span>
+                </div>
+                <p className="text-blue-800 text-xs leading-relaxed text-justify">
+                  {resultData.population_comparison || `Hasil prediksi ini ditentukan berdasarkan perbandingan 14 pola hidup Anda terhadap data populasi latih (8.325 individu pada model GraphSAGE). Berdasarkan data populasi tersebut, rata-rata orang dengan kebiasaan yang paling mirip dengan inputan Anda mayoritas berada pada kategori tingkat risiko ${resultData.risk_level || resultData.prediction}.`}
+                </p>
+              </div>
+
+              {/* Analisis Pola Hidup Personal Berdasarkan Masing-masing Input Pengguna */}
+              {((resultData.positive_factors && resultData.positive_factors.length > 0) || (resultData.risk_factors && resultData.risk_factors.length > 0)) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {/* Faktor Positif / Pendukung Sehat */}
+                  {resultData.positive_factors && resultData.positive_factors.length > 0 && (
+                    <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100 space-y-2 flex flex-col">
+                      <p className="font-bold text-emerald-900 flex items-center gap-1.5 text-xs">
+                        <span className="text-sm">✨</span>
+                        <span>Faktor Pendukung Sehat Anda ({resultData.positive_factors.length}):</span>
+                      </p>
+                      <ul className="space-y-1.5 text-slate-700 flex-1">
+                        {resultData.positive_factors.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-1.5 leading-snug">
+                            <span className="text-emerald-600 font-bold mt-0.5 flex-shrink-0">✓</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Faktor Risiko yang Terdeteksi */}
+                  {resultData.risk_factors && resultData.risk_factors.length > 0 && (
+                    <div className="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-100 space-y-2 flex flex-col">
+                      <p className="font-bold text-amber-900 flex items-center gap-1.5 text-xs">
+                        <span className="text-sm">⚠️</span>
+                        <span>Faktor Risiko yang Terdeteksi ({resultData.risk_factors.length}):</span>
+                      </p>
+                      <ul className="space-y-1.5 text-slate-700 flex-1">
+                        {resultData.risk_factors.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-1.5 leading-snug">
+                            <span className="text-amber-600 font-bold mt-0.5 flex-shrink-0">•</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Distribusi Probabilitas 3 Kolom Lebar */}
               {resultData.probabilities && (

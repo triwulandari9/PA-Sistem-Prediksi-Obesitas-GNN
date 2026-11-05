@@ -32,8 +32,8 @@ export const DetailPredictionModal = ({ isOpen, prediction, onClose }) => {
   };
 
   const formatMeal = (val) => {
-    const map = { 1: '1 - 2 kali/hari', 2: '3 kali/hari', 3: 'Lebih dari 3 kali/hari' };
-    return map[val] ?? val;
+    const map = { 1: '1 - 2 kali/hari', 2: '2 - 3 kali/hari', 3: '3 kali/hari', 4: 'Lebih dari 3 kali/hari' };
+    return map[val] ?? (val + ' kali/hari');
   };
 
   const formatWater = (val) => {
