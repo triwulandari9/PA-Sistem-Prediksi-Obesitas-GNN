@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from './Logo';
 import { NotificationBell } from './NotificationBell';
+import { LogOut } from 'lucide-react';
 
 export const AdminLayout = () => {
   const { logout } = useAuth();
@@ -11,7 +12,7 @@ export const AdminLayout = () => {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/admin/login');
+    navigate('/login', { replace: true });
   };
 
   const navItems = [
@@ -40,9 +41,11 @@ export const AdminLayout = () => {
             <div className="flex items-center space-x-4 sm:space-x-6 text-xs sm:text-sm font-semibold">
               <button
                 onClick={handleLogout}
-                className="hover:underline text-white transition-colors px-2.5 py-1 rounded-lg hover:bg-white/10"
+                className="hover:underline text-white transition-colors px-2.5 py-1 rounded-lg hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
+                title="Keluar ke Halaman Login Pengguna"
               >
-                Logout
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
               </button>
 
               <NotificationBell />

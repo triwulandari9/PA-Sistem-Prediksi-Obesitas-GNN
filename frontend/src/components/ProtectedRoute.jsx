@@ -18,9 +18,6 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   }
 
   if (!user) {
-    if (location.pathname.startsWith('/admin')) {
-      return <Navigate to="/admin/login" state={{ from: location }} replace />;
-    }
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
@@ -33,7 +30,7 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   }
 
   if (userRole !== 'admin' && location.pathname.startsWith('/admin')) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (allowedRoles.length > 0 && !allowedRoles.includes(userRole)) {
