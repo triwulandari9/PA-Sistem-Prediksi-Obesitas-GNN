@@ -226,39 +226,43 @@ export const Predict = () => {
 
       const predictionResult = res.data;
       setResultData(predictionResult);
+      setShowResultModal(true);
 
-      const recordToSave = {
-        pengguna_id: user?.id || 'guest',
-        ...payload,
-        hasil_prediksi: predictionResult.risk_level,
-        probabilities: predictionResult.probabilities,
-        recommendations: predictionResult.recommendations,
-      };
-
-      if (isSupabaseConfigured && supabase && user?.id) {
-
-        const { error: errPR } = await supabase.from('prediksi_risiko').insert([recordToSave]);
-        if (errPR) {
-
-          await supabase.from('predictions').insert([{
-            user_id: user.id,
+      // Simpan riwayat & notifikasi secara background non-blocking agar modal langsung muncul tanpa jeda
+      (async () => {
+        try {
+          const recordToSave = {
+            pengguna_id: user?.id || 'guest',
             ...payload,
             hasil_prediksi: predictionResult.risk_level,
             probabilities: predictionResult.probabilities,
-            recommendations: predictionResult.recommendations
-          }]);
+            recommendations: predictionResult.recommendations,
+          };
+
+          if (isSupabaseConfigured && supabase && user?.id) {
+            const { error: errPR } = await supabase.from('prediksi_risiko').insert([recordToSave]);
+            if (errPR) {
+              await supabase.from('predictions').insert([{
+                user_id: user.id,
+                ...payload,
+                hasil_prediksi: predictionResult.risk_level,
+                probabilities: predictionResult.probabilities,
+                recommendations: predictionResult.recommendations
+              }]);
+            }
+          } else {
+            await localDb.savePrediction(recordToSave);
+          }
+
+          addNotification({
+            title: 'Prediksi Selesai',
+            message: `Hasil klasifikasi model: Tingkat Risiko Obesitas ${predictionResult.risk_level}.`,
+            type: 'prediction'
+          });
+        } catch (saveErr) {
+          console.warn('Latar belakang simpan riwayat:', saveErr);
         }
-      } else {
-        await localDb.savePrediction(recordToSave);
-      }
-
-      addNotification({
-        title: 'Prediksi Selesai',
-        message: `Hasil klasifikasi model: Tingkat Risiko Obesitas ${predictionResult.risk_level}.`,
-        type: 'prediction'
-      });
-
-      setShowResultModal(true);
+      })();
 
     } catch (err) {
       console.error('Error in predict:', err);
