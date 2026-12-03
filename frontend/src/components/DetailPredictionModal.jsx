@@ -1,7 +1,7 @@
 import React from 'react';
-import { 
-  X, Calendar, Activity, CheckCircle2, AlertCircle, 
-  ShieldCheck, AlertTriangle, AlertOctagon, Database 
+import {
+  X, Calendar, Activity, CheckCircle2, AlertCircle,
+  ShieldCheck, AlertTriangle, AlertOctagon, Database
 } from 'lucide-react';
 import { RiskBadge } from './RiskBadge';
 
@@ -9,8 +9,8 @@ export const DetailPredictionModal = ({ isOpen, prediction, onClose }) => {
   if (!isOpen || !prediction) return null;
 
   const rawRisk = (prediction.hasil_prediksi || prediction.risk_level || prediction.prediction || '').toUpperCase();
-  const riskLevel = rawRisk.includes('TINGGI') || rawRisk.includes('HIGH') 
-    ? 'Tinggi' 
+  const riskLevel = rawRisk.includes('TINGGI') || rawRisk.includes('HIGH')
+    ? 'Tinggi'
     : (rawRisk.includes('RENDAH') || rawRisk.includes('LOW') ? 'Rendah' : 'Sedang');
 
   const getModalTheme = () => {
@@ -256,7 +256,7 @@ export const DetailPredictionModal = ({ isOpen, prediction, onClose }) => {
               Waktu Pemeriksaan:
             </span>
             <span className="font-semibold text-slate-700">
-              {prediction.created_at || prediction.tgl_prediksi 
+              {prediction.created_at || prediction.tgl_prediksi
                 ? new Date(prediction.created_at || prediction.tgl_prediksi).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })
                 : 'Pemeriksaan Tercatat'}
             </span>
